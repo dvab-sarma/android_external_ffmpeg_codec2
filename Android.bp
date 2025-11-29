@@ -28,6 +28,7 @@ cc_defaults {
         "libswresample",
         "libswscale",
         "libutils",
+        "libyuv",
     ],
 }
 

@@ -23,6 +23,12 @@
 #include "C2FFMPEGCommon.h"
 #include "C2FFMPEGVideoDecodeInterface.h"
 
+#include "libyuv/convert.h"
+
+#define RKVDEC_1080P_PIXELS		(1920 * 1080)
+#define RKVDEC_4K_PIXELS		(4096 * 2304)
+#define RKVDEC_8K_PIXELS		(7680 * 4320)
+
 namespace android {
 
 typedef std::pair<uint64_t, uint64_t> PendingWork;
@@ -75,7 +81,7 @@ private:
     bool mCodecAlreadyOpened;
     bool mExtradataReady;
     bool mEOSSignalled;
-    std::deque<PendingWork> mPendingWorkQueue;
+    std::deque<PendingWork> mPendingWorkQueue;    
 };
 
 } // namespace android

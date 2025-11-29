@@ -4,10 +4,12 @@
 #include <cutils/properties.h>
 
 #include "ffmpeg_hwaccel.h"
-#include "libavutil/opt.h"
+
+
+
 
 int ffmpeg_hwaccel_init(AVCodecContext *avctx) {
-    if (avctx->codec_id != AV_CODEC_ID_HEVC || !property_get_bool("persist.vendor.ffmpeg_codec2.v4l2.h265", 0))
+    if (!property_get_bool("persist.vendor.ffmpeg_codec2.v4l2.h265", 0))
         return 0;
 
     // Find codec information. At this point, AVCodecContext.codec may not be
@@ -69,19 +71,30 @@ int ffmpeg_hwaccel_get_frame(AVCodecContext *avctx __unused, AVFrame *frame) {
         return AVERROR(ENOMEM);
     }
 
-    output->format = AV_PIX_FMT_NV12;
+    const AVPixFmtDescriptor *desc = av_pix_fmt_desc_get((int)frame->format);
+
+    bool is_10bit = (desc && desc->comp[0].depth > 8);
+    
+    if(is_10bit){
+        output->format = AV_PIX_FMT_NV15;
+   
+    }
+    else {
+        output->format = AV_PIX_FMT_NV12;
+   
+    }
+
+    
 
     err = av_hwframe_transfer_data(output, frame, 0);
     if (err < 0) {
-        ALOGE("ffmpeg_hwaccel_get_frame failed to transfer data: %s (%08x)",
-              av_err2str(err), err);
+
         goto fail;
     }
 
     err = av_frame_copy_props(output, frame);
     if (err < 0) {
-        ALOGE("ffmpeg_hwaccel_get_frame failed to copy frame properties: %s (%08x)",
-              av_err2str(err), err);
+
         goto fail;
     }
 
